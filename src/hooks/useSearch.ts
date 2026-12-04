@@ -22,7 +22,7 @@ function remember(query: string, results: SearchResults) {
 
 export function useSearch(
   query: string,
-  source: "audius" | "jiosaavn" = "audius",
+  source: "jiosaavn" = "jiosaavn",
 ): SearchState & { retry: () => void } {
   const normalizedQuery = query.trim().toLowerCase();
   const key = `${source}:${normalizedQuery}`;

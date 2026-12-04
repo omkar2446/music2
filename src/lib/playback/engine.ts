@@ -6,6 +6,7 @@ import { useProgressStore } from "@/stores/progress.store";
 import type { QueueItem } from "@/types/music";
 import { playbackControls } from "./controls";
 import { HtmlAudioAdapter } from "./html-audio-adapter";
+import { AudioAnalysisTap } from "./audio-analysis-tap";
 import {
   registerMediaHandlers,
   setMediaMetadata,
@@ -43,6 +44,9 @@ export function startPlaybackEngine(): () => void {
   let loadToken = 0;
   let lastSavedPosition = 0;
   let session: ListenSession | null = null;
+  const analysis = new AudioAnalysisTap();
+  let analysisUid: string | null = null;
+  let analysisAwaitingAudibleStart = false;
 
   const recordIfDue = () => {
     if (!session || session.historyId) return;
@@ -66,6 +70,7 @@ export function startPlaybackEngine(): () => void {
   const adapter = new HtmlAudioAdapter({
     onTimeUpdate(time) {
       progress.setState({ currentTime: time });
+      if (analysisUid) analysis.sync(time);
       if (session) {
         const delta = time - session.lastTime;
         if (delta > 0 && delta < MAX_LISTEN_DELTA_SECONDS) session.listened += delta;
@@ -86,6 +91,10 @@ export function startPlaybackEngine(): () => void {
     },
     onPlayStateChange(playing) {
       setMediaPlaybackState(playing ? "playing" : "paused");
+      if (playing && analysisAwaitingAudibleStart && analysisUid) {
+        analysisAwaitingAudibleStart = false;
+        analysis.play();
+      }
       // Pausing is the likeliest moment before closing the tab; save the exact spot.
       if (!playing) player.getState().setResumePosition(progress.getState().currentTime);
       if (player.getState().isPlaying !== playing) player.setState({ isPlaying: playing });
@@ -96,6 +105,9 @@ export function startPlaybackEngine(): () => void {
     },
     onError(message) {
       endSession(false);
+      analysis.stop();
+      analysisUid = null;
+      analysisAwaitingAudibleStart = false;
       loadedUid = null;
       player.getState().handleError(message);
     },
@@ -120,8 +132,9 @@ export function startPlaybackEngine(): () => void {
 
   const sync = (state: PlayerState, prev?: PlayerState) => {
     const item = currentItem(state.queue);
+    const trackChanged = (item?.uid ?? null) !== targetUid;
 
-    if ((item?.uid ?? null) !== targetUid) {
+    if (trackChanged) {
       endSession(false);
       targetUid = item?.uid ?? null;
       if (loadedUid && !state.isPlaying) adapter.stop();
@@ -141,6 +154,29 @@ export function startPlaybackEngine(): () => void {
 
     if (!prev || state.volume !== prev.volume) adapter.setVolume(state.volume);
     if (!prev || state.muted !== prev.muted) adapter.setMuted(state.muted);
+
+    if (!state.analysisEnabled || !item) {
+      if (analysisUid) analysis.stop();
+      analysisUid = null;
+      analysisAwaitingAudibleStart = false;
+    } else if (analysisUid !== item.uid) {
+      if (analysisUid) analysis.stop();
+      analysisUid = null;
+      if (state.isPlaying || !trackChanged) {
+        analysisUid = item.uid;
+        analysis.load(item.track, progress.getState().currentTime);
+        analysisAwaitingAudibleStart = true;
+        if (state.isPlaying && !trackChanged && prev?.isPlaying) {
+          analysisAwaitingAudibleStart = false;
+          analysis.play();
+        }
+      }
+    } else if (state.isPlaying && !prev?.isPlaying) {
+      analysisAwaitingAudibleStart = true;
+    } else if (!state.isPlaying && prev?.isPlaying) {
+      analysis.pause();
+      analysisAwaitingAudibleStart = true;
+    }
 
     if (!item) return;
 
@@ -169,6 +205,7 @@ export function startPlaybackEngine(): () => void {
 
   playbackControls.seek = (seconds) => {
     adapter.seek(seconds);
+    if (analysisUid) analysis.seek(seconds);
     if (session) session.lastTime = seconds;
     setMediaPositionState(seconds, progress.getState().duration);
   };
@@ -176,6 +213,10 @@ export function startPlaybackEngine(): () => void {
     const item = currentItem(player.getState().queue);
     if (item && loadedUid === item.uid) {
       startSession(item, 0); // a repeat counts as a new listen
+      if (analysisUid === item.uid) {
+        analysis.seek(0);
+        analysis.play();
+      }
       play();
     }
   };
@@ -200,6 +241,7 @@ export function startPlaybackEngine(): () => void {
     unsubscribe();
     unregisterMedia();
     endSession(false);
+    analysis.stop();
     playbackControls.seek = () => {};
     playbackControls.resume = () => {};
     adapter.destroy();

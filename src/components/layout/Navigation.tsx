@@ -10,6 +10,7 @@ import {
   Plus,
   Radio,
   Search,
+  Waves,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -29,6 +30,7 @@ const PRIMARY: NavItem[] = [
   { href: routes.home, label: "Home", icon: Home },
   { href: routes.search(), label: "Search", icon: Search },
   { href: routes.indian, label: "Indian Music", icon: Music2 },
+
   { href: "/rooms", label: "Rooms", icon: Radio },
   { href: routes.library, label: "Library", icon: Library },
 ];
@@ -119,7 +121,7 @@ function SidebarLink({
       aria-current={active ? "page" : undefined}
       title={item.label}
       className={cn(
-        "nav-link group relative flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors md:justify-center lg:justify-start",
+        "nav-link group relative flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors md:justify-center lg:justify-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
         active ? "bg-muted text-foreground" : "text-muted-foreground hover:text-foreground",
       )}
     >

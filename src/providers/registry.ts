@@ -1,17 +1,17 @@
-import type { MusicSource } from "@/types/music";
+import type { CatalogSource } from "@/types/music";
 import { AudiusProvider } from "./audius/audius.provider";
 import { JioSaavnProvider } from "./jiosaavn/jiosaavn.provider";
 import { ProviderError, type MusicProvider } from "./types";
 
-const providers: Record<MusicSource, MusicProvider> = {
+const providers: Record<CatalogSource, MusicProvider> = {
   audius: new AudiusProvider(),
   jiosaavn: new JioSaavnProvider(),
 };
 
 /** Provider used for catalog-wide discovery (home, trending, search). */
-export const DEFAULT_SOURCE: MusicSource = "audius";
+export const DEFAULT_SOURCE: CatalogSource = "audius";
 
-export function isMusicSource(value: string): value is MusicSource {
+export function isMusicSource(value: string): value is CatalogSource {
   return Object.hasOwn(providers, value);
 }
 

@@ -13,11 +13,11 @@ export async function GET(request: NextRequest) {
     return Response.json({ error: "Search query too long" }, { status: 400 });
   if (source && !isMusicSource(source))
     return Response.json({ error: "Unknown music source" }, { status: 400 });
+  if (source && source !== "jiosaavn")
+    return Response.json({ error: "Search is limited to Indian music" }, { status: 400 });
 
   try {
-    const results = source
-      ? await musicService.searchWith(source, query, 10)
-      : await musicService.search(query, 10);
+    const results = await musicService.searchWith("jiosaavn", query, 10);
     return Response.json(results, {
       // Lets the browser/CDN reuse identical searches briefly (e.g. typing back and forth).
       headers: { "Cache-Control": "public, max-age=60, stale-while-revalidate=300" },

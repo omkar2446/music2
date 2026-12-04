@@ -23,8 +23,12 @@ export function Button({
   variant = "secondary",
   className,
   type = "button",
+  "aria-label": ariaLabel,
   ...props
-}: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant; type?: React.ButtonHTMLAttributes<HTMLButtonElement>['type'] }) {
+}: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant; type?: React.ButtonHTMLAttributes<HTMLButtonElement>['type']; "aria-label"?: string }) {
+  // Ensure focus ring for keyboard navigation
+  const focusClass = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary";
+
   // CSS transition for press animation (scale down on active)
   return (
     <button
@@ -47,6 +51,7 @@ export function IconButton({
   className,
   ...props
 }: ButtonHTMLAttributes<HTMLButtonElement> & { label: string; active?: boolean }) {
+  const focusClass = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary";
   return (
     <button
       type="button"
@@ -58,6 +63,7 @@ export function IconButton({
           ? "text-primary hover:brightness-125"
           : "text-muted-foreground hover:text-foreground",
         className,
+        focusClass,
       )}
       {...props}
     />

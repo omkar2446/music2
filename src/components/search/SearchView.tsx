@@ -5,7 +5,6 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ArtistCard } from "@/components/artists/ArtistCard";
-import { GenreGrid } from "@/components/home/GenreGrid";
 import { PlaylistCard } from "@/components/playlists/PlaylistCard";
 import { PlayOverlayButton } from "@/components/tracks/TrackCard";
 import { TrackList, TrackListSkeleton } from "@/components/tracks/TrackList";
@@ -266,14 +265,14 @@ export function SearchView() {
         }}
       >
         <label className="relative block max-w-2xl">
-          <span className="sr-only">Search for songs, artists or playlists</span>
+          <span className="sr-only">Search Indian songs, singers or playlists</span>
           <Search className="text-primary pointer-events-none absolute top-1/2 left-4 size-[18px] -translate-y-1/2" />
           <input
             ref={inputRef}
             type="search"
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder="Search tracks, artists, playlists…"
+            placeholder="Search Indian songs, singers, playlists…"
             autoFocus
             autoComplete="off"
             enterKeyHint="search"
@@ -301,7 +300,23 @@ export function SearchView() {
         {search.status === "idle" && (
           <>
             <RecentSearches onPick={setInput} />
-            <GenreGrid />
+            <section className="mb-12">
+              <SectionHeading
+                title="Explore Indian music"
+                eyebrow="India · all languages"
+                action={
+                  <Link
+                    href={routes.indian}
+                    className="text-primary text-sm hover:underline"
+                  >
+                    Browse by language
+                  </Link>
+                }
+              />
+              <p className="text-muted-foreground text-sm">
+                Hindi · Punjabi · Tamil · Telugu · Malayalam · Bengali · Marathi · Kannada
+              </p>
+            </section>
           </>
         )}
         {search.status === "loading" && (

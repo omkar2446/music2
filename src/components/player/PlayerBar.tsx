@@ -49,19 +49,32 @@ function NowPlayingInfo() {
         </span>
       </button>
       <div className="min-w-0">
-        <Link
-          href={routes.track(track.id)}
-          className={cn(
-            "block truncate text-sm font-medium tracking-[-0.01em] transition-colors hover:underline",
-            isPlaying && "text-primary font-semibold",
-          )}
-        >
-          {track.title}
-        </Link>
+        {track.source === "local" ? (
+          <span
+            className={cn(
+              "block truncate text-sm font-medium",
+              isPlaying && "text-primary font-semibold",
+            )}
+          >
+            {track.title}
+          </span>
+        ) : (
+          <Link
+            href={routes.track(track.id)}
+            className={cn(
+              "block truncate text-sm font-medium tracking-[-0.01em] transition-colors hover:underline",
+              isPlaying && "text-primary font-semibold",
+            )}
+          >
+            {track.title}
+          </Link>
+        )}
         {error ? (
           <p className="text-destructive truncate text-xs" role="status">
             {error}
           </p>
+        ) : track.source === "local" ? (
+          <p className="text-muted-foreground truncate text-xs">{track.artist.name}</p>
         ) : (
           <Link
             href={routes.artist(track.artist.id)}

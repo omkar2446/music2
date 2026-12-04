@@ -1,6 +1,6 @@
 import type {
   ArtistDetails,
-  MusicSource,
+  CatalogSource,
   Playlist,
   PlaylistDetails,
   SearchResults,
@@ -19,7 +19,7 @@ export interface ProviderCapabilities {
 }
 
 export interface ProviderInfo {
-  source: MusicSource;
+  source: CatalogSource;
   name: string;
   homepage: string;
   capabilities: ProviderCapabilities;

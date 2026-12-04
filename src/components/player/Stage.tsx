@@ -101,11 +101,11 @@ export function Stage() {
                           <>
                             <div
                               aria-hidden
-                              className="animate-sound-ripple pointer-events-none absolute -inset-3 rounded-2xl border border-primary/35"
+                              className="animate-sound-ripple border-primary/35 pointer-events-none absolute -inset-3 rounded-2xl border"
                             />
                             <div
                               aria-hidden
-                              className="animate-music-pulse pointer-events-none absolute -inset-6 rounded-3xl bg-primary/15 blur-2xl"
+                              className="animate-music-pulse bg-primary/15 pointer-events-none absolute -inset-6 rounded-3xl blur-2xl"
                             />
                           </>
                         )}
@@ -124,22 +124,34 @@ export function Stage() {
                       <div className="mt-7 flex items-end gap-3">
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-3">
-                            <Link
-                              href={routes.track(track.id)}
-                              onClick={close}
-                              className="block truncate text-2xl font-medium tracking-[-0.04em] hover:underline md:text-4xl"
-                            >
-                              {track.title}
-                            </Link>
+                            {track.source === "local" ? (
+                              <span className="block truncate text-2xl font-medium tracking-[-0.04em] md:text-4xl">
+                                {track.title}
+                              </span>
+                            ) : (
+                              <Link
+                                href={routes.track(track.id)}
+                                onClick={close}
+                                className="block truncate text-2xl font-medium tracking-[-0.04em] hover:underline md:text-4xl"
+                              >
+                                {track.title}
+                              </Link>
+                            )}
                             {isPlaying && <EqualizerIcon className="h-4 shrink-0" />}
                           </div>
-                          <Link
-                            href={routes.artist(track.artist.id)}
-                            onClick={close}
-                            className="text-muted-foreground hover:text-primary mt-1 block truncate"
-                          >
-                            {track.artist.name}
-                          </Link>
+                          {track.source === "local" ? (
+                            <p className="text-muted-foreground mt-1 truncate">
+                              {track.artist.name}
+                            </p>
+                          ) : (
+                            <Link
+                              href={routes.artist(track.artist.id)}
+                              onClick={close}
+                              className="text-muted-foreground hover:text-primary mt-1 block truncate"
+                            >
+                              {track.artist.name}
+                            </Link>
+                          )}
                         </div>
                         <LikeButton track={track} className="size-10 [&_svg]:size-6" />
                       </div>
@@ -175,7 +187,12 @@ export function Stage() {
                 <div className="mt-4 flex items-center justify-between">
                   <IconButton
                     label="Share"
-                    onClick={() => void shareLink(routes.track(track.id), track.title)}
+                    onClick={() =>
+                      void shareLink(
+                        track.source === "local" ? routes.visualizer : routes.track(track.id),
+                        track.title,
+                      )
+                    }
                   >
                     <Share2 />
                   </IconButton>

@@ -72,12 +72,16 @@ function QueueRow({
         <p className={cn("truncate text-sm font-medium", current && "text-primary")}>
           {track.title}
         </p>
-        <Link
-          href={routes.artist(track.artist.id)}
-          className="text-muted-foreground block truncate text-xs hover:underline"
-        >
-          {track.artist.name}
-        </Link>
+        {track.source === "local" ? (
+          <p className="text-muted-foreground truncate text-xs">{track.artist.name}</p>
+        ) : (
+          <Link
+            href={routes.artist(track.artist.id)}
+            className="text-muted-foreground block truncate text-xs hover:underline"
+          >
+            {track.artist.name}
+          </Link>
+        )}
       </div>
       {current ? (
         <span className="text-muted-foreground text-xs tabular-nums">

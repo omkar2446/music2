@@ -34,10 +34,7 @@ export function Hero() {
         <h1 className="hero-line hero-line-1 mt-5 max-w-3xl text-[clamp(2.5rem,6.2vw,4.75rem)] leading-[0.95] font-medium tracking-[-0.055em] text-balance">
           Sound from the open web, <span className="text-primary">no gatekeepers.</span>
         </h1>
-        <p className="hero-line hero-line-2 text-muted-foreground mt-5 max-w-xl text-[15px] leading-relaxed text-pretty">
-          Stream what independent artists are releasing right now on Audius&apos; open catalog.
-          Queue it, keep it, make it yours. No ads, no downloads.
-        </p>
+      
         <Suspense fallback={<HeroActions trending={[]} />}>
           <HeroActionsLoader />
         </Suspense>

@@ -20,6 +20,7 @@ export interface PlayerState {
   repeat: RepeatMode;
   shuffle: boolean;
   error: string | null;
+  analysisEnabled: boolean;
   /** Saved position so a reload can resume the current track where it was. */
   resumePosition: number;
   consecutiveErrors: number;
@@ -45,6 +46,7 @@ export interface PlayerState {
   handleEnded(): void;
   handleError(message: string): void;
   setResumePosition(seconds: number): void;
+  setAnalysisEnabled(enabled: boolean): void;
 }
 
 const REPEAT_CYCLE: Record<RepeatMode, RepeatMode> = { off: "all", all: "one", one: "off" };
@@ -67,6 +69,7 @@ export const usePlayerStore = create<PlayerState>()(
       repeat: "off",
       shuffle: false,
       error: null,
+      analysisEnabled: false,
       resumePosition: 0,
       consecutiveErrors: 0,
 
@@ -210,6 +213,7 @@ export const usePlayerStore = create<PlayerState>()(
           return;
         }
         set({ queue: state, isPlaying: true, resumePosition: 0, consecutiveErrors: 0 });
+        playbackControls.resume();
       },
 
       handleError(message) {
@@ -238,6 +242,10 @@ export const usePlayerStore = create<PlayerState>()(
       setResumePosition(seconds) {
         set({ resumePosition: seconds });
       },
+
+      setAnalysisEnabled(analysisEnabled) {
+        set({ analysisEnabled });
+      },
     }),
     {
       name: "cadence-player",
@@ -245,14 +253,23 @@ export const usePlayerStore = create<PlayerState>()(
       storage: createJSONStorage(() => localStorage),
       // Hydrated manually after mount so server and first client render match.
       skipHydration: true,
-      partialize: (s) => ({
-        queue: s.queue,
-        volume: s.volume,
-        muted: s.muted,
-        repeat: s.repeat,
-        shuffle: s.shuffle,
-        resumePosition: s.resumePosition,
-      }),
+      partialize: (s) => {
+        // Object URLs are session-only and cannot be restored after a reload.
+        const keep = (item: QueueItem) => item.track.source !== "local";
+        const items = s.queue.items.filter(keep);
+        const current = s.queue.items[s.queue.index];
+        const index =
+          current && keep(current) ? items.findIndex((item) => item.uid === current.uid) : -1;
+        const original = s.queue.original?.filter(keep) ?? null;
+        return {
+          queue: items.length ? { items, original, index: index >= 0 ? index : 0 } : Q.EMPTY_QUEUE,
+          volume: s.volume,
+          muted: s.muted,
+          repeat: s.repeat,
+          shuffle: s.shuffle,
+          resumePosition: current?.track.source === "local" ? 0 : s.resumePosition,
+        };
+      },
     },
   ),
 );

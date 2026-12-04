@@ -5,7 +5,8 @@
  * maps its own response objects into them (see `src/providers/<name>/*.mapper.ts`).
  */
 
-export type MusicSource = "audius" | "jiosaavn";
+export type MusicSource = "audius" | "jiosaavn" | "local";
+export type CatalogSource = Exclude<MusicSource, "local">;
 
 /**
  * Artwork in the sizes providers usually offer. `mirrors` are alternative
@@ -124,6 +125,7 @@ export function globalId(source: MusicSource, providerId: string): string {
 export const SOURCE_NAMES: Record<MusicSource, string> = {
   audius: "Audius",
   jiosaavn: "JioSaavn",
+  local: "This device",
 };
 
 /** Strips detail-only fields so persisted snapshots (queue, likes) stay small. */

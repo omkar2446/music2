@@ -134,15 +134,19 @@ export function TrackActionsMenu({
         </MenuItem>
         {extraItems}
         <MenuSeparator />
-        <MenuItem onSelect={() => router.push(routes.artist(track.artist.id))}>
-          <User /> Go to artist
-        </MenuItem>
-        <MenuItem onSelect={() => router.push(routes.track(track.id))}>
-          <Disc3 /> Go to track
-        </MenuItem>
-        <MenuItem onSelect={() => void shareLink(routes.track(track.id), track.title)}>
-          <Share2 /> Share
-        </MenuItem>
+        {track.source !== "local" && (
+          <>
+            <MenuItem onSelect={() => router.push(routes.artist(track.artist.id))}>
+              <User /> Go to artist
+            </MenuItem>
+            <MenuItem onSelect={() => router.push(routes.track(track.id))}>
+              <Disc3 /> Go to track
+            </MenuItem>
+            <MenuItem onSelect={() => void shareLink(routes.track(track.id), track.title)}>
+              <Share2 /> Share
+            </MenuItem>
+          </>
+        )}
         {track.externalUrl && track.source !== "jiosaavn" && (
           <MenuItem
             onSelect={() => window.open(track.externalUrl, "_blank", "noopener,noreferrer")}

@@ -23,20 +23,18 @@ export async function TrendingTracksShelf({
   title,
   eyebrow,
   index,
-  underground,
   genre,
   href,
 }: {
   title: string;
   eyebrow?: string;
   index?: number;
-  underground?: boolean;
   genre?: string;
   href?: string;
 }) {
   let tracks: Track[];
   try {
-    tracks = await musicService.getTrending({ underground, genre, limit: 20 });
+    tracks = await musicService.getTrending({ genre, limit: 20 });
   } catch (error) {
     return <ShelfError title={title} error={error} index={index} />;
   }

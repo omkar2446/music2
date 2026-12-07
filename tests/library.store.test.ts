@@ -41,6 +41,30 @@ describe("playlists", () => {
     expect(store().playlists[1].tracks).toHaveLength(1);
   });
 
+  it("reuses personalized mixes without replacing edits or blocking another provider's mix", () => {
+    const first = store().createPersonalizedPlaylist("Electronic", "audius", [track(1)]);
+    expect(first.created).toBe(true);
+    expect(first.playlist).toMatchObject({
+      name: "Electronic Mix",
+      autoGenre: "Electronic",
+      autoSource: "audius",
+    });
+
+    store().addToPlaylist(first.playlist.id, [track(2)]);
+    const second = store().createPersonalizedPlaylist("electronic", "jiosaavn", [track(3)]);
+    expect(second.created).toBe(true);
+    expect(second.playlist.id).not.toBe(first.playlist.id);
+    expect(store().playlists[0].tracks.map((item) => item.track.id)).toEqual(["audius:t3"]);
+
+    const repeated = store().createPersonalizedPlaylist("ELECTRONIC", "audius", [track(4)]);
+    expect(repeated.created).toBe(false);
+    expect(repeated.playlist.id).toBe(first.playlist.id);
+    expect(store().playlists[1].tracks.map((item) => item.track.id)).toEqual([
+      "audius:t1",
+      "audius:t2",
+    ]);
+  });
+
   it("adds tracks while skipping ones already present", () => {
     const { id } = store().createPlaylist("P", [track(1)]);
     expect(store().addToPlaylist(id, [track(1), track(2)])).toBe(1);

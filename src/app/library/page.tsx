@@ -1,7 +1,7 @@
 "use client";
 import { SectionHeading } from "@/components/ui/Shelf";
 
-import { History, Library, Plus } from "lucide-react";
+import { History, Library, LoaderCircle, Plus, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
@@ -14,9 +14,14 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { EmptyState, Skeleton } from "@/components/ui/States";
 import { cn } from "@/lib/cn";
 import { pluralize } from "@/lib/format";
+import { dedupeRecent } from "@/lib/history";
+import { getIndianMixTracks, getTopGenrePreferences } from "@/lib/personalized-playlists";
 import { routes } from "@/lib/routes";
+import { useHistoryStore } from "@/stores/history.store";
 import { useHydrated } from "@/stores/hydration";
 import { useLibraryStore } from "@/stores/library.store";
+import { toast } from "@/stores/toast.store";
+import type { Track } from "@/types/music";
 
 type Filter = "all" | "playlists" | "artists";
 
@@ -52,11 +57,95 @@ export default function LibraryPage() {
   const hydrated = useHydrated();
   const router = useRouter();
   const [filter, setFilter] = useState<Filter>("all");
+  const [creatingMixes, setCreatingMixes] = useState(false);
   const { likedTracks, playlists, savedPlaylists, followedArtists } = useLibraryStore();
 
   const showPlaylists = filter !== "artists";
   const showArtists = filter !== "playlists";
   const isEmpty = playlists.length + savedPlaylists.length + followedArtists.length === 0;
+
+  async function createPersonalizedMixes() {
+    if (creatingMixes || !hydrated) return;
+
+    const liked = useLibraryStore.getState().likedTracks.map((item) => item.track);
+    const history = useHistoryStore.getState().entries;
+    const preferences = getTopGenrePreferences(liked, history);
+    if (preferences.length === 0) {
+      toast("Like or play Indian songs to create personalized mixes.");
+      return;
+    }
+
+    setCreatingMixes(true);
+    try {
+      const recentTracks = dedupeRecent(history, 50).map((entry) => entry.track);
+      const userTracks = [...liked, ...recentTracks];
+      const indianTracks = userTracks.filter((track) => track.source === "jiosaavn");
+      const exclude = [...new Set(indianTracks.map((track) => track.id))].slice(0, 50);
+      const results = await Promise.allSettled(
+        preferences.map(async ({ genre, source }) => {
+          const params = new URLSearchParams({
+            source,
+            genre,
+            exclude: exclude.join(","),
+            limit: "30",
+          });
+          const response = await fetch(`/api/recommendations?${params}`);
+          if (!response.ok) {
+            const body = (await response.json()) as { error?: string };
+            throw new Error(body.error ?? "Recommendations are unavailable.");
+          }
+
+          const recommendations = (await response.json()) as Track[];
+          const tracks = getIndianMixTracks(genre, indianTracks, recommendations);
+
+          if (tracks.length === 0) throw new Error("No playable songs were found for this mix.");
+          return { genre, source, tracks };
+        }),
+      );
+
+      const completed = results.flatMap((result) =>
+        result.status === "fulfilled" ? [result.value] : [],
+      );
+      const failedCount = results.length - completed.length;
+      const createdCount = completed.reduce(
+        (count, mix) =>
+          count +
+          Number(
+            useLibraryStore
+              .getState()
+              .createPersonalizedPlaylist(mix.genre, mix.source, mix.tracks).created,
+          ),
+        0,
+      );
+
+      if (createdCount > 0) {
+        toast(
+          `Added ${createdCount} personalized ${pluralize(createdCount, "mix")}${
+            failedCount > 0 ? `; ${failedCount} couldn't be generated.` : "."
+          }`,
+          failedCount > 0 ? "error" : "info",
+        );
+      } else if (failedCount > 0) {
+        const failure = results.find((result) => result.status === "rejected");
+        const detail =
+          failure?.status === "rejected" && failure.reason instanceof Error
+            ? ` ${failure.reason.message}`
+            : "";
+        toast(`Couldn't create your mixes.${detail}`, "error");
+      } else {
+        toast("Your personalized mixes are already in your library.");
+      }
+    } catch (error) {
+      toast(
+        error instanceof Error
+          ? `Couldn't create your mixes. ${error.message}`
+          : "Couldn't create your mixes.",
+        "error",
+      );
+    } finally {
+      setCreatingMixes(false);
+    }
+  }
 
   return (
     <div>
@@ -70,6 +159,13 @@ export default function LibraryPage() {
             <span className="md:hidden">
               <ThemePicker compact />
             </span>
+            <Button
+              onClick={createPersonalizedMixes}
+              disabled={!hydrated || creatingMixes}
+            >
+              {creatingMixes ? <LoaderCircle className="animate-spin" /> : <Sparkles />}
+              {creatingMixes ? "Making Indian mixes..." : "Make Indian mixes for me"}
+            </Button>
             <Button
               variant="primary"
               onClick={() => {

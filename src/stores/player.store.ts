@@ -74,14 +74,22 @@ export const usePlayerStore = create<PlayerState>()(
       consecutiveErrors: 0,
 
       playTracks(tracks, startIndex = 0, options = {}) {
-        const start = firstPlayableIndex(tracks, Math.max(0, startIndex));
+        const supportedTracks = tracks.filter((track) => track.source === "jiosaavn");
+        if (tracks.length > 0 && supportedTracks.length === 0) {
+          toast("Only JioSaavn tracks can be played.", "error");
+          return;
+        }
+        const adjustedStart = tracks
+          .slice(0, Math.max(0, startIndex))
+          .filter((track) => track.source === "jiosaavn").length;
+        const start = firstPlayableIndex(supportedTracks, adjustedStart);
         if (start === -1) {
           toast("This track isn't available to stream.", "error");
           return;
         }
         const shuffle = options.shuffle ?? get().shuffle;
         set({
-          queue: Q.loadQueue(tracks, start, { shuffle }),
+          queue: Q.loadQueue(supportedTracks, start, { shuffle }),
           shuffle,
           isPlaying: true,
           error: null,
@@ -156,7 +164,12 @@ export const usePlayerStore = create<PlayerState>()(
       },
 
       addToQueue(tracks) {
-        const playable = tracks.filter((t) => t.isPlayable);
+        const supportedTracks = tracks.filter((track) => track.source === "jiosaavn");
+        if (tracks.length > 0 && supportedTracks.length === 0) {
+          toast("Only JioSaavn tracks can be added to the queue.", "error");
+          return;
+        }
+        const playable = supportedTracks.filter((t) => t.isPlayable);
         if (playable.length === 0) return;
         const wasEmpty = !Q.currentItem(get().queue);
         set({ queue: Q.appendToQueue(get().queue, playable) });
@@ -164,7 +177,12 @@ export const usePlayerStore = create<PlayerState>()(
       },
 
       playNext(tracks) {
-        const playable = tracks.filter((t) => t.isPlayable);
+        const supportedTracks = tracks.filter((track) => track.source === "jiosaavn");
+        if (tracks.length > 0 && supportedTracks.length === 0) {
+          toast("Only JioSaavn tracks can be added to the queue.", "error");
+          return;
+        }
+        const playable = supportedTracks.filter((t) => t.isPlayable);
         if (playable.length === 0) return;
         const wasEmpty = !Q.currentItem(get().queue);
         set({ queue: Q.insertNext(get().queue, playable) });

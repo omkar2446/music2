@@ -4,10 +4,10 @@
 
 # Cadence
 
-**Sound from the open web, no gatekeepers.**
+**Indian music, in your own rhythm.**
 
-A free, open-source music player for independent music. Search, stream, queue and collect.
-No account, no ads, no downloads.
+A free, open-source JioSaavn music player for Indian songs, artists and playlists. Search,
+stream, queue and collect. No account needed.
 
 [**Live demo →**](https://cadence-two-steel.vercel.app)
 
@@ -42,8 +42,8 @@ No account, no ads, no downloads.
 
 Most "open-source Spotify clones" are a UI over hard-coded JSON. Cadence is a real player:
 
-- **Multi-provider listening.** Audius supplies open-catalog independent music. The Indian music shelf uses the community [JioSaavn API](https://github.com/shnwazdeveloper/shnwazdev-jiosaavn-api) service for search and playback.
-- **Provider-agnostic by design.** Audius is the first source, not the only one. Every provider implements one interface, and the UI never sees provider-specific data.
+- **Indian music listening.** Search and playback use the community [JioSaavn API](https://github.com/shnwazdeveloper/shnwazdev-jiosaavn-api) service for Indian songs, artists and playlists.
+- **JioSaavn-only playback.** All discovery and playback use JioSaavn, while the UI works with normalized music data.
 - **Works without an account.** Likes, playlists, history and your queue live on your device and survive reloads.
 - **Its own identity.** A spec-sheet aesthetic, four themes and a tempo-driven generative visualiser, not another green-on-black clone.
 
@@ -53,7 +53,7 @@ Most "open-source Spotify clones" are a UI over hard-coded JSON. Cadence is a re
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | 🎧 **Instant playback** | Pick a track and it plays. One shared audio engine keeps playing as you navigate.                                                                                        |
 | 🔎 **Search**           | Debounced as you type, with stale requests cancelled. Results show a top result, songs, artists, albums and playlists, plus recent searches. The query lives in the URL. |
-| 📻 **Discover**         | Weekly chart, underground hits, popular playlists, genre pages, and "Because you listen to…" picks seeded by your history.                                               |
+| 📻 **Discover**         | Indian-language charts, popular playlists, genre pages, and "Because you listen to…" picks seeded by your history.                                                        |
 | 📜 **Queue**            | Now playing and next up. Play next, add to queue, drag or keyboard reorder, remove, clear.                                                                               |
 | 🔀 **Shuffle & repeat** | Shuffle is reversible, so turning it off restores the original order. Repeat off, all or one.                                                                            |
 | 💚 **Library**          | Liked songs, your own playlists (create, rename, reorder, delete), saved playlists, followed artists, listening history.                                                 |

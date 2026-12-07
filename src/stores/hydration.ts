@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import * as Q from "@/lib/queue";
 import { useHistoryStore } from "./history.store";
 import { useLibraryStore } from "./library.store";
 import { usePlayerStore } from "./player.store";
@@ -19,6 +20,20 @@ export async function hydrateStores(): Promise<void> {
     useHistoryStore.persist.rehydrate(),
     useSearchStore.persist.rehydrate(),
   ]);
+  const player = usePlayerStore.getState();
+  const current = Q.currentItem(player.queue);
+  const queue = Q.retainQueueTracks(player.queue, (item) => item.track.source === "jiosaavn");
+  if (queue !== player.queue) {
+    usePlayerStore.setState({
+      queue,
+      ...(current && current.track.source !== "jiosaavn"
+        ? {
+        isPlaying: false,
+        resumePosition: 0,
+          }
+        : {}),
+    });
+  }
   useHydrationStore.setState({ hydrated: true });
 }
 

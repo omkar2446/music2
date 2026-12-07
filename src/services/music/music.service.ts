@@ -17,7 +17,7 @@ export const musicService = {
     return getProvider(source).search(query, limit);
   },
 
-  getTrending(options?: { genre?: string; underground?: boolean; limit?: number }) {
+  getTrending(options?: { genre?: string; limit?: number }) {
     return getProvider(DEFAULT_SOURCE).getTrending(options);
   },
 

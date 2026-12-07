@@ -33,6 +33,31 @@ export function currentItem(state: QueueState): QueueItem | null {
   return state.items[state.index] ?? null;
 }
 
+/** Retain queue items matching a predicate while preserving current-item and shuffle state. */
+export function retainQueueTracks(
+  state: QueueState,
+  predicate: (item: QueueItem) => boolean,
+): QueueState {
+  const items = state.items.filter(predicate);
+  const original = state.original?.filter(predicate) ?? null;
+  if (items.length === state.items.length && (original?.length ?? 0) === (state.original?.length ?? 0))
+    return state;
+  if (items.length === 0) return EMPTY_QUEUE;
+
+  const current = currentItem(state);
+  const currentIndex = current
+    ? items.findIndex((item) => item.uid === current.uid)
+    : -1;
+  const index =
+    currentIndex >= 0
+      ? currentIndex
+      : Math.min(
+          state.items.slice(0, Math.max(0, state.index)).filter(predicate).length,
+          items.length - 1,
+        );
+  return { items, original, index };
+}
+
 function fisherYates<T>(input: T[], rng: Rng): T[] {
   const result = [...input];
   for (let i = result.length - 1; i > 0; i--) {

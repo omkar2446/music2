@@ -10,7 +10,6 @@ import {
   Plus,
   Radio,
   Search,
-  Waves,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -223,7 +222,7 @@ export function Sidebar() {
 
       <div className="border-border -mx-2 mt-2 border-t px-2 py-2">
         <a
-          href="https://audius.co"
+          href="https://www.jiosaavn.com/"
           target="_blank"
           rel="noopener noreferrer"
           className="label-mono text-subtle hover:text-muted-foreground mt-1 hidden items-center gap-2 px-3 py-2 normal-case lg:flex"
@@ -232,7 +231,7 @@ export function Sidebar() {
             <span className="bg-primary absolute inset-0 animate-ping rounded-full opacity-60" />
             <span className="bg-primary relative size-1.5 rounded-full" />
           </span>
-          Streaming from Audius
+          Streaming from JioSaavn
         </a>
       </div>
     </aside>

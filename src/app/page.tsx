@@ -19,11 +19,21 @@ export default async function HomePage() {
       <Suspense fallback={<ShelfSkeleton title="Indian music" />}>
         <IndianMusicShelf />
       </Suspense>
-      <Suspense fallback={<ShelfSkeleton title="Trending this week" />}>
-        <TrendingTracksShelf index={2} eyebrow="Chart" title="Trending this week" />
+      <Suspense fallback={<ShelfSkeleton title="Popular Hindi music" />}>
+        <TrendingTracksShelf
+          index={2}
+          eyebrow="JioSaavn"
+          title="Popular Hindi music"
+          genre="Hindi"
+        />
       </Suspense>
-      <Suspense fallback={<ShelfSkeleton title="Underground hits" />}>
-        <TrendingTracksShelf index={3} eyebrow="Rising" title="Underground hits" underground />
+      <Suspense fallback={<ShelfSkeleton title="Popular Punjabi music" />}>
+        <TrendingTracksShelf
+          index={3}
+          eyebrow="JioSaavn"
+          title="Popular Punjabi music"
+          genre="Punjabi"
+        />
       </Suspense>
       <Suspense fallback={<ShelfSkeleton title="Popular playlists" />}>
         <TrendingPlaylistsShelf index={4} eyebrow="Curated" title="Popular playlists" />

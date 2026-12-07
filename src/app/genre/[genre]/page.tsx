@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
-import { TrendingTracksShelf } from "@/components/home/CatalogShelves";
 import { PlayCollectionButtons } from "@/components/collection/PlayCollectionButtons";
 import { TrackList } from "@/components/tracks/TrackList";
-import { ShelfSkeleton, SectionHeading } from "@/components/ui/Shelf";
+import { SectionHeading } from "@/components/ui/Shelf";
 import { EmptyState, ErrorState } from "@/components/ui/States";
 import { GENRES } from "@/lib/genres";
 import { describeProviderError, musicService } from "@/services/music/music.service";
@@ -72,18 +70,9 @@ export default async function GenrePage({ params }: Props) {
         <>
           <PlayCollectionButtons tracks={tracks} />
           <section className="mb-10">
-            <SectionHeading title={`Trending in ${genre}`} eyebrow="This week" index={1} />
+            <SectionHeading title={`Popular ${genre} songs`} eyebrow="JioSaavn" index={1} />
             <TrackList tracks={tracks} showPlays />
           </section>
-          <Suspense fallback={<ShelfSkeleton title={`Underground ${genre}`} />}>
-            <TrendingTracksShelf
-              index={2}
-              eyebrow="Rising"
-              title={`Underground ${genre}`}
-              genre={genre}
-              underground
-            />
-          </Suspense>
         </>
       )}
     </div>

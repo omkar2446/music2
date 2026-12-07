@@ -1,4 +1,4 @@
-/** Browsable genres; names match Audius genre values exactly since they are passed through as filters. */
+/** Genres used as search seeds for JioSaavn's catalog. */
 export const GENRES: Array<{ name: string; color: string }> = [
   { name: "Electronic", color: "#3b5bdb" },
   { name: "Hip-Hop/Rap", color: "#c2410c" },

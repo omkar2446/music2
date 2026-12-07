@@ -7,7 +7,6 @@ import {
   Disc3,
   Orbit,
   PersonStanding,
-  Upload,
   Waves,
 } from "lucide-react";
 import Link from "next/link";
@@ -20,6 +19,7 @@ import { selectCurrentTrack, usePlayerStore } from "@/stores/player.store";
 import { analysisBandsRef, useAnalysisStore } from "@/stores/analysis.store";
 import { useHydrated } from "@/stores/hydration";
 import type { Track } from "@/types/music";
+import { routes } from "@/lib/routes";
 import { cn } from "@/lib/cn";
 
 type SceneName = "dancer" | "orbit" | "spectrum" | "particles";
@@ -389,36 +389,12 @@ export function VisualizerStudio() {
   const playing = hydrated && restoredPlaying;
   const analysisEnabled = usePlayerStore((s) => s.analysisEnabled);
   const [sceneName, setSceneName] = useState<SceneName>("dancer");
-  const [localError, setLocalError] = useState("");
-  const fileRef = useRef<HTMLInputElement>(null);
   const mode = useAnalysisStore((s) => s.mode);
   const message = useAnalysisStore((s) => s.message);
   const bands = analysisBandsRef;
 
   const startAnalysis = () => usePlayerStore.getState().setAnalysisEnabled(true);
   useEffect(() => () => usePlayerStore.getState().setAnalysisEnabled(false), []);
-  const loadFile = (file?: File) => {
-    setLocalError("");
-    if (!file) return;
-    if (!file.type.startsWith("audio/")) {
-      setLocalError("Choose an audio file to play it in the studio.");
-      return;
-    }
-    const streamUrl = URL.createObjectURL(file);
-    const title = file.name.replace(/\.[^.]+$/, "") || "Local audio";
-    const localTrack: Track = {
-      id: `local:${crypto.randomUUID?.() ?? `${Date.now()}`}`,
-      providerId: title,
-      source: "local",
-      title,
-      artist: { id: "local:you", name: "This device" },
-      duration: 0,
-      streamUrl,
-      isPlayable: true,
-    };
-    usePlayerStore.getState().playTracks([localTrack]);
-    usePlayerStore.getState().setAnalysisEnabled(true);
-  };
 
   return (
     <section className="-mx-4 -mt-6 flex min-h-[calc(100dvh-3rem)] flex-col px-4 pt-5 pb-8 md:-mx-8 md:-mt-8 md:px-8 md:pt-7">
@@ -480,7 +456,7 @@ export function VisualizerStudio() {
             <div className="min-w-0">
               <p className="label-mono text-subtle text-[10px]">NOW PLAYING</p>
               <p className="mt-1 truncate text-sm font-medium">
-                {track?.title ?? "Choose a track or add a local file"}
+                {track?.title ?? "Choose an Indian track from JioSaavn"}
               </p>
               <p className="text-muted-foreground truncate text-xs">
                 {track?.artist.name ?? "Your player continues across pages"}
@@ -521,25 +497,13 @@ export function VisualizerStudio() {
           </div>
 
           <div className="border-border border-t pt-4">
-            <p className="label-mono text-subtle mb-3 text-[10px]">AUDIO SOURCE</p>
-            <input
-              ref={fileRef}
-              type="file"
-              accept="audio/*"
-              className="sr-only"
-              onChange={(event) => loadFile(event.currentTarget.files?.[0])}
-            />
-            <Button className="w-full" onClick={() => fileRef.current?.click()}>
-              <Upload /> Play a local file
-            </Button>
-            <p className="text-subtle mt-2 text-[11px] leading-relaxed">
-              Local files are analyzed directly in your browser and aren’t uploaded.
+            <p className="label-mono text-subtle mb-3 text-[10px]">MUSIC SOURCE</p>
+            <p className="text-muted-foreground text-xs leading-relaxed">
+              Playback in Cadence uses JioSaavn music only.
             </p>
-            {localError && (
-              <p role="alert" className="text-destructive mt-2 text-xs">
-                {localError}
-              </p>
-            )}
+            <Link href={routes.indian} className="text-primary mt-3 inline-block text-sm underline">
+              Browse Indian music
+            </Link>
           </div>
 
           <div className="border-border border-t pt-4">

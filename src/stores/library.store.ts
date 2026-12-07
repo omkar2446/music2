@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { createUid } from "@/lib/queue";
-import type { Artist, ArtistRef, Playlist, Track } from "@/types/music";
+import type { Artist, ArtistRef, CatalogSource, Playlist, Track } from "@/types/music";
 
 /**
  * Guest library, persisted to localStorage. Entries store a metadata snapshot
@@ -34,6 +34,8 @@ export interface UserPlaylist {
   id: string;
   name: string;
   description?: string;
+  autoGenre?: string;
+  autoSource?: CatalogSource;
   createdAt: number;
   updatedAt: number;
   tracks: UserPlaylistTrack[];
@@ -52,6 +54,11 @@ interface LibraryState {
   toggleSavePlaylist(playlist: Playlist): boolean;
 
   createPlaylist(name?: string, tracks?: Track[]): UserPlaylist;
+  createPersonalizedPlaylist(
+    genre: string,
+    source: CatalogSource,
+    tracks: Track[],
+  ): { playlist: UserPlaylist; created: boolean };
   renamePlaylist(id: string, name: string, description?: string): void;
   deletePlaylist(id: string): void;
   addToPlaylist(id: string, tracks: Track[]): number;
@@ -128,6 +135,28 @@ export const useLibraryStore = create<LibraryState>()(
           };
           set((s) => ({ playlists: [playlist, ...s.playlists] }));
           return playlist;
+        },
+
+        createPersonalizedPlaylist(genre, source, tracks) {
+          const existing = get().playlists.find(
+            (p) =>
+              p.autoGenre?.toLowerCase() === genre.toLowerCase() && p.autoSource === source,
+          );
+          if (existing) return { playlist: existing, created: false };
+
+          const now = Date.now();
+          const playlist: UserPlaylist = {
+            id: createUid(),
+            name: normalizeName(`${genre} Mix`, "Your Mix"),
+            description: "Made for you from your listening history and liked songs.",
+            autoGenre: genre,
+            autoSource: source,
+            createdAt: now,
+            updatedAt: now,
+            tracks: tracks.map((track) => ({ uid: createUid(), track, addedAt: now })),
+          };
+          set((s) => ({ playlists: [playlist, ...s.playlists] }));
+          return { playlist, created: true };
         },
 
         renamePlaylist(id, name, description) {

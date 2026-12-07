@@ -10,6 +10,7 @@ import {
   loadQueue,
   moveQueueItem,
   removeFromQueue,
+  retainQueueTracks,
   retreat,
   shuffleQueue,
   unshuffleQueue,
@@ -17,11 +18,15 @@ import {
 } from "@/lib/queue";
 import type { Track } from "@/types/music";
 
-function makeTrack(n: number | string, playable = true): Track {
+function makeTrack(
+  n: number | string,
+  playable = true,
+  source: Track["source"] = "audius",
+): Track {
   return {
-    id: `audius:t${n}`,
+    id: `${source}:t${n}`,
     providerId: `t${n}`,
-    source: "audius",
+    source,
     title: `Track ${n}`,
     artist: { id: "audius:a", name: "Artist" },
     duration: 180,
@@ -48,6 +53,38 @@ describe("loadQueue", () => {
   it("clamps out-of-range start indices and handles empty input", () => {
     expect(loadQueue(tracks, 99).index).toBe(4);
     expect(loadQueue([], 0)).toEqual(EMPTY_QUEUE);
+  });
+
+  it("filters a restored queue while keeping its current playable track and shuffle order", () => {
+    const audius = makeTrack("other-source");
+    const indian1 = makeTrack(1, true, "jiosaavn");
+    const indian2 = makeTrack(2, true, "jiosaavn");
+    const queue = loadQueue([indian1, audius, indian2], 2, { shuffle: true, rng: () => 0 });
+
+    const filtered = retainQueueTracks(queue, (item) => item.track.source === "jiosaavn");
+
+    expect(filtered.items.map((item) => item.track.id)).toEqual(["jiosaavn:t2", "jiosaavn:t1"]);
+    expect(filtered.original?.map((item) => item.track.id)).toEqual([
+      "jiosaavn:t1",
+      "jiosaavn:t2",
+    ]);
+    expect(currentItem(filtered)?.track.id).toBe("jiosaavn:t2");
+  });
+
+  it("moves to the next retained item when the restored current track is unsupported", () => {
+    const queue = loadQueue(
+      [
+        makeTrack(1, true, "jiosaavn"),
+        makeTrack("other-source"),
+        makeTrack(2, true, "jiosaavn"),
+      ],
+      1,
+    );
+
+    const filtered = retainQueueTracks(queue, (item) => item.track.source === "jiosaavn");
+
+    expect(filtered.index).toBe(1);
+    expect(currentItem(filtered)?.track.id).toBe("jiosaavn:t2");
   });
 
   it("puts the chosen track first when starting shuffled", () => {
